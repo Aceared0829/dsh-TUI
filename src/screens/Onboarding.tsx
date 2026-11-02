@@ -381,17 +381,22 @@ export function Onboarding({
   React.useEffect(() => {
     let alive = true
     void (async () => {
-      const listed = await channel.listModels().catch(() => [] as readonly LlmModelInfo[])
-      const providerInfos = await channel.listProviders().catch(() => [] as readonly LlmProviderInfo[])
-      const { efforts: tiers, defaultEffort } = await channel.listEfforts()
-        .catch(() => ({ efforts: [] as readonly EffortOption[], defaultEffort: undefined }))
-      if (!alive) return
-      setModels(listed)
-      setProviders(providerInfos)
-      setEfforts(tiers)
-      const current = channel.reasoningEffort ?? defaultEffort
-      const index = tiers.findIndex(tier => tier.id === current)
-      setEffortIndex(index >= 0 ? index : 0)
+      try {
+        const listed = await channel.listModels().catch(() => [] as readonly LlmModelInfo[])
+        const providerInfos = await channel.listProviders().catch(() => [] as readonly LlmProviderInfo[])
+        const { efforts: tiers, defaultEffort } = await channel.listEfforts()
+          .catch(() => ({ efforts: [] as readonly EffortOption[], defaultEffort: undefined }))
+        if (!alive) return
+        setModels(listed)
+        setProviders(providerInfos)
+        setEfforts(tiers)
+        const current = channel.reasoningEffort ?? defaultEffort
+        const index = tiers.findIndex(tier => tier.id === current)
+        setEffortIndex(index >= 0 ? index : 0)
+      } catch {
+        // The pre-compose mount is disposed when DSH 0.2.2 recomposes.
+        // A dead channel must not become an unhandled rejection.
+      }
     })()
     return () => {
       alive = false

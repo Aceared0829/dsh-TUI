@@ -95,12 +95,32 @@ export function mountChannelUi(
     Object.defineProperty(view, key, {
       enumerable: true,
       get() {
-        const value = resolve()[key]
+        // DSH 0.2.2 recomposes the profile and disposes the pre-compose mount.
+        // A synchronous throw here escapes `channel.fn().catch()` and becomes
+        // the host's unhandled-rejection "fatal load failure". A dead lease
+        // must reject the call so teardown can remount.
+        const ended = (error: unknown): error is Error =>
+          error instanceof Error && (
+            error.message === 'dsh-tui: Channel UI lifetime has ended'
+            || error.message === 'dsh-tui: Channel lifetime has ended'
+          )
+        let value: unknown
+        try {
+          value = resolve()[key]
+        } catch (error) {
+          if (!ended(error)) throw error
+          return (..._args: unknown[]) => Promise.reject(error)
+        }
         if (typeof value !== 'function') return value
         return (...args: unknown[]) => {
-          lease.assertActive()
-          const current = resolve()
-          return Reflect.apply(current[key] as (...args: unknown[]) => unknown, current, args)
+          try {
+            lease.assertActive()
+            const current = resolve()
+            return Reflect.apply(current[key] as (...args: unknown[]) => unknown, current, args)
+          } catch (error) {
+            if (ended(error)) return Promise.reject(error)
+            throw error
+          }
         }
       },
     })
