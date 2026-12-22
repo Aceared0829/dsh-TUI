@@ -656,3 +656,7 @@ Windows 需要 Windows 10 / Server 2016 或更新版本，以及允许 `Add-Type
 真实原生回归，使用 Node 24，无需安装项目依赖。Windows 本机命令为
 `node scripts/verify-update-process-windows.mjs`，覆盖孤立后代、超时/取消、嵌套 job、
 失败诊断、输入输出、参数及无关进程存活；Linux 运行会明确跳过原生验收。
+
+## 分支增量的许可
+
+上游内容继续适用[原 MIT 许可](LICENSE)。[MITNC-1.0](LICENSE-MITNC) 仅适用于[许可范围](LICENSE-MITNC-SCOPE.md)所列 Aceared0829 的原创贡献。此前版本已授予的许可继续按当时的条款适用。

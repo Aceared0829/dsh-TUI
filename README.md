@@ -772,3 +772,7 @@ regression on `windows-latest`, with Node 24 and no dependency installation. To 
 it locally on Windows: `node scripts/verify-update-process-windows.mjs`. It checks
 orphan descendants, timeout/cancellation, nested jobs, failure diagnostics, streams,
 arguments and an unrelated process; a Linux run explicitly skips native acceptance.
+
+## Licensing of fork contributions
+
+The [upstream MIT license](LICENSE) applies to upstream work. [MITNC-1.0](LICENSE-MITNC) applies only to the Aceared0829 contributions listed in [License scope](LICENSE-MITNC-SCOPE.md). Earlier versions remain available under the terms under which they were received.
